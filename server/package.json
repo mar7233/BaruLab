@@ -1,0 +1,48 @@
+{
+  "name": "barulab-server",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "start": "tsx src/index.ts",
+    "db:migrate": "tsx src/scripts/migrate.ts",
+    "db:seed": "tsx src/scripts/seed.ts",
+    "create-admin": "tsx src/scripts/create-admin.ts",
+    "audit:verify": "tsx src/scripts/verify-audit.ts",
+    "gen:keys": "tsx src/scripts/gen-keys.ts",
+    "typecheck": "tsc --noEmit",
+    "test:security": "tsx src/scripts/security-test.ts",
+    "db:generate": "drizzle-kit generate",
+    "backup": "tsx src/scripts/backup.ts",
+    "restore": "tsx src/scripts/restore.ts",
+    "keys:rotate": "tsx src/scripts/rotate-keys.ts",
+    "start:prod": "tsx src/scripts/migrate.ts && tsx src/scripts/seed.ts && tsx src/scripts/bootstrap-admin.ts && tsx src/index.ts"
+  },
+  "dependencies": {
+    "@node-rs/argon2": "^2.2.2",
+    "cookie-parser": "^1.4.7",
+    "dotenv": "^18.0.10",
+    "drizzle-orm": "^0.45.4",
+    "express": "^5.3.0",
+    "helmet": "^8.3.0",
+    "multer": "^2.5.0",
+    "nodemailer": "^10.6.1",
+    "pg": "^8.23.1",
+    "qrcode": "^1.5.4",
+    "rate-limiter-flexible": "^11.5.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/cookie-parser": "^1.4.10",
+    "@types/express": "^5.0.6",
+    "@types/multer": "^2.3.0",
+    "@types/node": "^26.6.6",
+    "@types/nodemailer": "^8.0.2",
+    "@types/pg": "^8.23.1",
+    "@types/qrcode": "^1.5.6",
+    "drizzle-kit": "^0.31.11",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
+}

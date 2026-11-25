@@ -1,0 +1,6 @@
+# Arama motorları yalnızca herkese açık sayfaları dizinlesin.
+# Not: Gizli/yönetim adresleri burada LİSTELENMEZ — robots.txt herkese açıktır ve
+# saldırganlar keşif aşamasında ilk buraya bakar (Siber Güvenliğe Giriş, Hafta 3).
+# Yönetim sayfaları zaten oturum + rol + 2FA ile korunur.
+User-agent: *
+Disallow: /api/

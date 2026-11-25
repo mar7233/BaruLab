@@ -1,0 +1,6 @@
+# BaruLab — güvenlik açığı bildirimi (RFC 9116)
+# Yayına almadan önce Contact satırını gerçek bir iletişim adresiyle değiştirin.
+Contact: https://localhost:5173/guvenlik
+Expires: 2027-06-30T21:00:00.000Z
+Preferred-Languages: tr, en
+Policy: https://localhost:5173/guvenlik

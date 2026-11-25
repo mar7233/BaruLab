@@ -1,0 +1,240 @@
+@import "tailwindcss";
+
+/*
+ * Color system — 60 / 30 / 10
+ *   60% Polar White   → page backgrounds, cards                 (polar-*, mist-* neutrals)
+ *   30% Glacier Blue  → header, hero, dark panels, secondary UI   (glacier-*)
+ *   10% Racing Red    → buttons, highlights, focus  #E4002B       (racing-*)
+ */
+@theme {
+  --font-sans: "Manrope Variable", "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Newsreader Variable", "Newsreader", Georgia, "Times New Roman", serif;
+
+  /*
+   * Palette (cinematic redesign): snow white + light sky, broken by a light brown.
+   *   polar-*   : whites
+   *   glacier-* : sky → deep ink (text, dark panels)
+   *   racing-*  : sand → brown (accents, buttons). Token names kept so every page follows.
+   */
+  --color-polar-50: #fbfdfe;
+  --color-polar-100: #f3f8fb;
+  --color-polar-200: #e6eff5;
+  --color-polar-300: #d3e1ea;
+  --color-polar-400: #b6c9d6;
+  --color-polar-500: #93a9b9;
+  --color-polar-600: #71899b;
+  --color-polar-700: #566c7d;
+
+  --color-glacier-50: #f2f8fc;
+  --color-glacier-100: #e3f0f8;
+  --color-glacier-200: #cfe6f3;
+  --color-glacier-300: #9ccbe4;
+  --color-glacier-400: #7fa9c4;
+  --color-glacier-500: #5e86a3;
+  --color-glacier-600: #4e6d88;
+  --color-glacier-700: #3a5468;
+  --color-glacier-800: #264155;
+  --color-glacier-900: #173447;
+  --color-glacier-950: #10263a;
+
+  --color-racing-50: #fbf6f0;
+  --color-racing-100: #f3eadf;
+  --color-racing-200: #e9d6c2;
+  --color-racing-300: #d9bc9c;
+  --color-racing-400: #c9a27e;
+  --color-racing-500: #8c6544;
+  --color-racing-600: #77553a;
+  --color-racing-700: #634631;
+  --color-racing-800: #4f3827;
+  --color-racing-900: #3d2b1e;
+
+  --color-mist-50: #f7fafc;
+  --color-mist-100: #eef3f7;
+  --color-mist-200: #e0e8ee;
+  --color-mist-300: #c8d4de;
+  --color-mist-400: #97a7b5;
+  --color-mist-500: #5f7182;
+  --color-mist-600: #4b5d6d;
+  --color-mist-700: #2e4a5c;
+  --color-mist-800: #22394a;
+  --color-mist-900: #172a38;
+
+  --color-ink: #173447;
+  --color-accent: #8c6544;
+  --color-accent-soft: #f3eadf;
+  --color-paper: #f3f8fb;
+
+  --animate-kenburns: kenburns 18s ease-in-out infinite alternate;
+  --animate-float: float 7s ease-in-out infinite;
+  --animate-kenburns-hafif: kenburns-hafif 14s ease-out forwards;
+
+  @keyframes kenburns-hafif {
+    from { transform: scale(1.08); }
+    to { transform: scale(1); }
+  }
+
+  @keyframes kenburns {
+    from { transform: scale(1.04) translate3d(0, 0, 0); }
+    to { transform: scale(1.16) translate3d(-2%, -1.5%, 0); }
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+}
+
+html { scroll-behavior: smooth; }
+body {
+  @apply bg-paper text-ink antialiased;
+}
+h1, h2, h3, .font-display { font-family: var(--font-display); font-weight: 400; letter-spacing: -0.015em; }
+
+:focus-visible { outline: 2px solid var(--color-racing-500); outline-offset: 2px; }
+::selection { background: var(--color-racing-200); color: var(--color-ink); }
+
+.grid-bg {
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.05) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+/* Frosted glass panel (used on dark photo backgrounds).
+   In the components layer so bg-* utilities can override the tint. */
+@layer components {
+  .glass {
+    background-color: rgb(255 255 255 / 0.1);
+    border: 1px solid rgb(255 255 255 / 0.18);
+    backdrop-filter: blur(18px) saturate(140%);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+  }
+}
+
+/* Soft grain on dark sections */
+.grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.08;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition: none !important; animation: none !important; }
+}
+
+/* ------------------------------------------------------------------ */
+/* Animated frames: a light beam (Racing Red → Glacier Blue) runs      */
+/* around the border of a card.                                         */
+/* ------------------------------------------------------------------ */
+@property --cerceve-aci {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+@keyframes cerceve-don {
+  to { --cerceve-aci: 360deg; }
+}
+@keyframes kaydir-sol {
+  to { transform: translateX(-50%); }
+}
+@layer components {
+  .cerceve {
+    position: relative;
+    isolation: isolate;
+  }
+  .cerceve::before {
+    content: "";
+    position: absolute;
+    inset: -2px;
+    z-index: -1;
+    border-radius: inherit;
+    padding: 2px;
+    background: conic-gradient(from var(--cerceve-aci), transparent 0deg, #e4002b 60deg, #9db4cb 120deg, transparent 200deg, transparent 360deg);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    animation: cerceve-don 5s linear infinite;
+  }
+  /* Only on hover */
+  .cerceve-hover::before { opacity: 0; transition: opacity 0.3s; }
+  .cerceve-hover:hover::before { opacity: 1; }
+  .kaydir { animation: kaydir-sol var(--sure, 50s) linear infinite; }
+  .kaydir-ters { animation-direction: reverse; }
+  .kaydir-kutu:hover .kaydir { animation-play-state: paused; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cerceve::before, .kaydir { animation: none; }
+}
+
+
+/* ------------------------------------------------------------------ */
+/* Cinematic layer (shared by the homepage, lab pages and the request  */
+/* page): mist, glass, the reserve button, scroll-scrubbed words …     */
+/* ------------------------------------------------------------------ */
+@property --aci { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
+@keyframes don { to { --aci: 360deg; } }
+@keyframes sis1 { 0% { transform: translate3d(-6%,0,0) scale(1); } 100% { transform: translate3d(6%,-3%,0) scale(1.12); } }
+@keyframes sis2 { 0% { transform: translate3d(5%,2%,0) scale(1.1); } 100% { transform: translate3d(-5%,-2%,0) scale(1); } }
+@keyframes ciz { from { stroke-dashoffset: 900; } to { stroke-dashoffset: 0; } }
+@keyframes glifGir { from { opacity: 0; transform: translateY(0.25em) rotate(-4deg); filter: blur(8px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes ipucu { 0% { transform: scaleY(0); transform-origin: top; } 45% { transform: scaleY(1); transform-origin: top; } 55% { transform: scaleY(1); transform-origin: bottom; } 100% { transform: scaleY(0); transform-origin: bottom; } }
+@keyframes muhur { from { opacity: 0; transform: rotate(13deg) scale(1.35); } to { opacity: 1; transform: rotate(3deg) scale(1); } }
+@keyframes nabiz { 0% { box-shadow: 0 0 0 0 rgb(78 109 136 / .55); } 100% { box-shadow: 0 0 0 9px rgb(78 109 136 / 0); } }
+@keyframes nabizKum { 0% { box-shadow: 0 0 0 0 rgb(201 162 126 / .6); } 100% { box-shadow: 0 0 0 12px rgb(201 162 126 / 0); } }
+@keyframes yaz { from { width: 0; } to { width: 100%; } }
+@keyframes imlec { 50% { opacity: 0; } }
+@keyframes onay { 0%, 45% { background: #fbfdfe; color: #9aaab6; box-shadow: inset 0 0 0 1.5px #c7d6e0; } 55%, 100% { background: #4e6d88; color: #fbfdfe; box-shadow: none; } }
+@keyframes onayYazi { 0%, 45% { opacity: .45; } 55%, 100% { opacity: 1; } }
+@keyframes cizgiDol { 0%, 20% { transform: scaleY(0); } 45%, 100% { transform: scaleY(1); } }
+
+@layer components {
+  .sis { position: absolute; inset: -20%; pointer-events: none; will-change: transform; }
+  .sis-a { background: radial-gradient(40% 30% at 30% 60%, rgb(255 255 255 / .85), transparent 70%), radial-gradient(35% 25% at 70% 35%, rgb(207 230 243 / .6), transparent 70%); animation: sis1 22s ease-in-out infinite alternate; }
+  .sis-b { background: radial-gradient(45% 28% at 60% 75%, rgb(255 255 255 / .7), transparent 70%), radial-gradient(30% 22% at 20% 25%, rgb(234 244 250 / .75), transparent 70%); animation: sis2 28s ease-in-out infinite alternate; }
+  .cam { background: rgb(251 253 254 / .62); backdrop-filter: blur(18px) saturate(130%); -webkit-backdrop-filter: blur(18px) saturate(130%); box-shadow: inset 0 0 0 1px rgb(251 253 254 / .75); }
+  .rezerv { position: relative; isolation: isolate; display: inline-flex; align-items: center; gap: 12px; padding: 8px 10px 8px 22px; border-radius: 999px; color: var(--color-ink); font: 600 15px/1 var(--font-sans); text-decoration: none; min-height: 44px; transition: transform .5s cubic-bezier(.2,.78,.22,1); }
+  .rezerv::before { content: ""; position: absolute; inset: -1.5px; z-index: -1; border-radius: inherit; background: conic-gradient(from var(--aci), #c9a27e, #cfe6f3, #fbfdfe, #c9a27e); animation: don 6s linear infinite; }
+  .rezerv::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: #fbfdfe; }
+  .rezerv:disabled { opacity: .6; cursor: not-allowed; }
+  .kure { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--color-ink); color: #fbfdfe; transition: transform .5s cubic-bezier(.2,.78,.22,1); }
+  .rezerv:hover .kure { transform: rotate(45deg); }
+  .hayalet { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 20px; border-radius: 999px; color: var(--color-ink); text-decoration: none; font: 600 15px/1 var(--font-sans); box-shadow: inset 0 0 0 1px rgb(23 52 71 / .25); transition: box-shadow .4s, transform .4s; }
+  .hayalet:hover { box-shadow: inset 0 0 0 1.5px #8c6544; transform: translateY(-2px); }
+  .hap { min-height: 42px; padding: 0 18px; border-radius: 999px; font: 600 13px/1 var(--font-sans); color: var(--color-ink); background: rgb(251 253 254 / .55); box-shadow: inset 0 0 0 1px rgb(23 52 71 / .14); transition: all .35s; }
+  .hap:hover { box-shadow: inset 0 0 0 1.5px #c9a27e; }
+  .hap[aria-pressed="true"] { background: var(--color-ink); color: #fbfdfe; box-shadow: none; }
+  .ust-baslik { display: inline-flex; align-items: center; gap: 12px; font: 600 12px/1 var(--font-sans); letter-spacing: .04em; color: #8c6544; }
+  .ust-baslik::before { content: ""; width: 36px; height: 1px; background: #c9a27e; }
+  /* words that come in with the scroll: the section sets --p (0..1) */
+  .k { display: inline-block; opacity: calc(0.12 + 0.88 * clamp(0, var(--p, 0) * (var(--n, 4) + 3) - var(--i, 0), 1)); transform: translateY(calc((1 - clamp(0, var(--p, 0) * (var(--n, 4) + 3) - var(--i, 0), 1)) * 0.45em)); filter: blur(calc((1 - clamp(0, var(--p, 0) * (var(--n, 4) + 3) - var(--i, 0), 1)) * 6px)); }
+  .ac { opacity: clamp(0, var(--p, 0) * 6 - var(--i, 1), 1); transform: translateY(calc((1 - clamp(0, var(--p, 0) * 6 - var(--i, 1), 1)) * 24px)); }
+  .glif { display: inline-block; animation: glifGir 1.1s cubic-bezier(.2,.78,.22,1) both; animation-delay: calc(var(--glyph) * 70ms + .3s); }
+  .imza path { stroke-dasharray: 900; animation: ciz 2.2s 1.2s cubic-bezier(.2,.78,.22,1) both; }
+  .muhur-acik { animation: muhur 1.1s cubic-bezier(.2,.78,.22,1) both; }
+  .nabiz { animation: nabiz 1.8s ease-out infinite; }
+  .nabiz-kum { animation: nabizKum 1.6s ease-out infinite; }
+  /* device cards: rise with a stagger, flip on hover / keyboard focus */
+  .raf-kart { opacity: 0; transform: translateY(30px) scale(.97); transition: opacity .9s cubic-bezier(.2,.78,.22,1), transform .9s cubic-bezier(.2,.78,.22,1); transition-delay: var(--d, 0s); perspective: 1100px; }
+  .raf.in .raf-kart { opacity: 1; transform: none; }
+  .raf-ic { position: relative; height: 100%; transition: transform .9s cubic-bezier(.2,.78,.22,1); transform-style: preserve-3d; }
+  .raf-kart:hover .raf-ic, .raf-kart:focus-within .raf-ic { transform: rotateY(180deg); }
+  .yz { position: absolute; inset: 0; border-radius: 22px; backface-visibility: hidden; -webkit-backface-visibility: hidden; padding: 20px; display: flex; flex-direction: column; }
+  .yz-arka { transform: rotateY(180deg); }
+  .raf-kart:hover .yz svg.ikon { transform: translateY(-4px) rotate(-6deg); }
+  .yz svg.ikon { transition: transform .9s cubic-bezier(.2,.78,.22,1); }
+  .gecit .ekran { filter: grayscale(1) sepia(.16); transition: filter .9s cubic-bezier(.2,.78,.22,1), transform 1.2s cubic-bezier(.2,.78,.22,1); }
+  .gecit:hover .ekran, .gecit:focus-visible .ekran { filter: none; transform: scale(1.02); }
+  .yazan { display: inline-block; overflow: hidden; white-space: nowrap; vertical-align: bottom; animation: yaz 3.2s steps(34) infinite alternate; }
+  .imlec { display: inline-block; width: 1.5px; height: 1em; background: var(--color-ink); vertical-align: -2px; animation: imlec 1s steps(1) infinite; }
+  .onay-nokta { animation: onay 6s ease-in-out infinite; }
+  .onay-yazi { animation: onayYazi 6s ease-in-out infinite; }
+  .onay-cizgi { transform-origin: top; animation: cizgiDol 6s ease-in-out infinite; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sis-a, .sis-b, .rezerv::before, .imza path, .glif, .nabiz, .nabiz-kum, .yazan, .onay-nokta, .onay-yazi, .onay-cizgi { animation: none !important; }
+  .k, .ac { opacity: 1 !important; transform: none !important; filter: none !important; }
+  .raf-kart { opacity: 1; transform: none; }
+}
