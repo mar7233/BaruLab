@@ -1,244 +1,243 @@
-# BaruLab — Güvenli Laboratuvar Tanıtım ve Hizmet Alımı Başvuru Sistemi
+# BaruLab — Secure Laboratory Showcase and Service Request System
 
-Siber Güvenlik dersi projesi. Bartın Üniversitesi Mühendislik, Mimarlık ve Tasarım Fakültesi
-ile Fen Fakültesi öğrenci laboratuvarlarının tanıtımı ve kullanım talebi sistemi.
+A Cyber Security course project. It showcases the student laboratories of the Faculty of Engineering, Architecture and Design
+and the Faculty of Science at Bartın University, and lets students request to use them.
 
-- **Öğrenci**: yalnızca `öğrencinumarası@ogrenci.bartin.edu.tr` ile kayıt olur (numara e-postadan alınır), talep oluşturur, kendi taleplerini görür.
-- **Laboratuvar sorumlusu**: yalnızca sorumlu olduğu laboratuvarların taleplerini onaylar/reddeder, cihaz durumunu günceller.
-- **Sistem yöneticisi**: personel hesabı açar, rol ve laboratuvar atar, güvenlik kayıtlarını izler, IP engellerini kaldırır.
-- **Güvenlik denetmeni**: denetim kaydını ve güvenlik uyarılarını **yalnızca okur** (görevler ayrılığı); kullanıcı, talep veya cihaz değiştiremez.
+- **Student**: can register only with `studentnumber@ogrenci.bartin.edu.tr` (the number is taken from the e-mail), creates requests and sees only their own requests.
+- **Lab manager**: approves or rejects requests only for the labs they are responsible for, and updates device status.
+- **System administrator**: opens staff accounts, assigns roles and labs, monitors security records and removes IP blocks.
+- **Security auditor**: **read-only** access to the audit log and security alerts (separation of duties); cannot change users, requests or devices.
 
-Ön yüz: React 19 + Vite + TypeScript + Tailwind v4 + Motion · Arka uç: Node.js + Express 5 + Drizzle ORM · Veritabanı: PostgreSQL 16
+Frontend: React 19 + Vite + TypeScript + Tailwind v4 + Motion · Backend: Node.js + Express 5 + Drizzle ORM · Database: PostgreSQL 16
 
-![Ana sayfa](docs/screenshots/01-ana-sayfa.png)
+![Home page](docs/screenshots/01-ana-sayfa.png)
 
-## İçindekiler
-- [Ekran görüntüleri](#ekran-görüntüleri)
-- [Mimari](#mimari)
-- [Hesaplar nasıl açılır?](#hesaplar-nasıl-açılır)
-- [Güvenlik önlemleri](#güvenlik-önlemleri)
-- [Kurulum (Windows + VS Code)](#kurulum-windows--vs-code)
-- [Canlı demo (Render)](#canlı-demo-render)
-- [Klasör yapısı](#klasör-yapısı)
+## Contents
+- [Screenshots](#screenshots)
+- [Architecture](#architecture)
+- [How accounts are created](#how-accounts-are-created)
+- [Security measures](#security-measures)
+- [Setup (Windows + VS Code)](#setup-windows--vs-code)
+- [Live demo (Render)](#live-demo-render)
+- [Folder structure](#folder-structure)
 
-## Ekran görüntüleri
-Görüntüler demo hesaplarıyla alınmıştır; gerçek kişisel veri içermez.
+## Screenshots
+The screenshots were taken with demo accounts and contain no real personal data.
 
-### Tanıtım
-| Laboratuvar vitrini | Laboratuvarlar |
+### Showcase
+| Lab showcase | Laboratories |
 |---|---|
 | ![](docs/screenshots/01b-laboratuvar-vitrini.png) | ![](docs/screenshots/02-laboratuvarlar.png) |
-| **Laboratuvar detayı** | **Cihaz listesi ve durumları** |
+| **Lab details** | **Device list and status** |
 | ![](docs/screenshots/03-laboratuvar-detay.png) | ![](docs/screenshots/03b-cihaz-listesi.png) |
 
-### Kimlik doğrulama
-| Giriş + oltalama uyarısı | Kayıt + şifre politikası | Personel için 2FA |
+### Authentication
+| Login + phishing warning | Registration + password policy | 2FA for staff |
 |---|---|---|
 | ![](docs/screenshots/04-giris-oltalama-uyarisi.png) | ![](docs/screenshots/04b-kayit-sifre-politikasi.png) | ![](docs/screenshots/06-iki-adimli-dogrulama.png) |
 
-### Öğrenci ve laboratuvar sorumlusu
-| Talep formu (yalnız PDF) | Öğrenci paneli + hesap güvenliği | Sorumlunun talep ekranı |
+### Student and lab manager
+| Request form (PDF only) | Student panel + account security | Manager's request screen |
 |---|---|---|
 | ![](docs/screenshots/05-talep-formu.png) | ![](docs/screenshots/07-ogrenci-panel-hesap-guvenligi.png) | ![](docs/screenshots/08-sorumlu-talepler.png) |
 
-### Güvenlik yönetimi
-| Güvenlik uyarıları ve IP engelleri (tespit + tepki) | Hash zincirli denetim kaydı |
+### Security management
+| Security alerts and IP blocks (detection + response) | Hash-chained audit log |
 |---|---|
 | ![](docs/screenshots/09-guvenlik-uyarilari.png) | ![](docs/screenshots/10-denetim-kaydi-zincir.png) |
-| **Kullanıcılar ve roller** | **Güvenlik denetmeni (yalnız okuma)** |
+| **Users and roles** | **Security auditor (read-only)** |
 | ![](docs/screenshots/11-kullanicilar-roller.png) | ![](docs/screenshots/13-guvenlik-denetmeni.png) |
-| **Kullanıcılar için güvenlik rehberi** | **Yetkisiz erişim engeli** |
+| **Security guide for users** | **Unauthorized access blocked** |
 | ![](docs/screenshots/12-guvenlik-rehberi.png) | ![](docs/screenshots/14-yetkisiz-erisim-403.png) |
 
-## Mimari
+## Architecture
 ```
-Tarayıcı (React SPA)
-   │  HTTPS · __Host- çerez (HttpOnly, Secure, SameSite=Strict) · X-CSRF-Token
+Browser (React SPA)
+   │  HTTPS · __Host- cookie (HttpOnly, Secure, SameSite=Strict) · X-CSRF-Token
    ▼
-Express API ── Helmet (CSP, HSTS, X-Frame-Options: DENY) ── IP engeli ── hız sınırı
-   │           oturum + rol (RBAC) + nesne düzeyinde yetki (IDOR) ── zod doğrulama
-   │           denetim kaydı ──► uyarı / e-posta / otomatik IP engeli
+Express API ── Helmet (CSP, HSTS, X-Frame-Options: DENY) ── IP block ── rate limit
+   │           session + role (RBAC) + object-level authorization (IDOR) ── zod validation
+   │           audit log ──► alert / e-mail / automatic IP block
    ▼
-PostgreSQL ── en az yetkili uygulama rolü · AES-256-GCM şifreli alanlar
-              audit_logs: hash zinciri + UPDATE/DELETE engelleyen tetikleyici
-              rate_limits, ip_blocks (yeniden başlatmada kaybolmaz)
+PostgreSQL ── least-privilege application role · AES-256-GCM encrypted fields
+              audit_logs: hash chain + trigger that blocks UPDATE/DELETE
+              rate_limits, ip_blocks (survive restarts)
 ```
 
-| Rol | Yetki |
+| Role | Permissions |
 |---|---|
-| Öğrenci | Kendi talepleri |
-| Laboratuvar sorumlusu (2FA) | Yalnızca kendi laboratuvarlarının talepleri ve cihazları |
-| Sistem yöneticisi (2FA) | Personel, roller, güvenlik uyarıları, IP engeli kaldırma |
-| Güvenlik denetmeni (2FA) | Denetim kaydı ve uyarıları **yalnızca okuma** |
+| Student | Their own requests |
+| Lab manager (2FA) | Requests and devices of their own labs only |
+| System administrator (2FA) | Staff, roles, security alerts, removing IP blocks |
+| Security auditor (2FA) | **Read-only** access to the audit log and alerts |
 
-## Hesaplar nasıl açılır?
+## How accounts are created
 
-| Hesap | Nasıl? |
+| Account | How |
 |---|---|
-| Öğrenci | Sitede **Kayıt Ol** → `öğrencinumarası@ogrenci.bartin.edu.tr` → e-postadaki bağlantıyla doğrulama |
-| İlk sistem yöneticisi | Bir kez terminalden: `cd server` → `npm run create-admin -- ad.soyad@bartin.edu.tr "Ad Soyad"` → çıkan bağlantıdan şifre → ilk girişte 2FA |
-| Diğer yönetici / laboratuvar sorumlusu / güvenlik denetmeni | Yönetici, **Yönetim → Kullanıcılar ve roller → Personel hesabı aç**; kişiye davet e-postası gider |
+| Student | **Sign Up** on the site → `studentnumber@ogrenci.bartin.edu.tr` → verify with the link in the e-mail |
+| First system administrator | Once, from the terminal: `cd server` → `npm run create-admin -- name.surname@bartin.edu.tr "Name Surname"` → set the password from the printed link → set up 2FA at first login |
+| Other administrators / lab managers / security auditors | The administrator goes to **Management → Users and roles → Open staff account**; the person receives an invitation e-mail |
 
-Personel kendi kendine kayıt olamaz; bu, sahte "sorumlu" hesaplarını engeller.
+Staff cannot register themselves; this prevents fake "manager" accounts.
 
-## Video ve fotoğrafları bilgisayara indirme (isteğe bağlı)
-Ana sayfa videoları (Pexels) ve arka plan fotoğrafları (Unsplash) internetten yüklenir. Sunumda internet yoksa önce
-proje kökünde `npm run media:download` çalıştırın; dosyalar `public/media` klasörüne iner ve site önce onları kullanır.
+## Downloading the videos and photos (optional)
+The home page videos (Pexels) and background photos (Unsplash) are loaded from the internet. If there is no internet during
+the presentation, first run `npm run media:download` in the project root; the files are saved to `public/media` and the site uses them first.
 
-- Ana sayfa videosu üzerinde yazı yoktur: Amasra (Bartın) havadan görüntüleri ve laboratuvar görüntüleri sırayla oynar.
-- Her laboratuvarın **kendine ait** bir kapak fotoğrafı vardır (`src/data/medya.ts` → `LAB_FOTO`). Bunlar temsilî stok
-  fotoğraflardır; üniversitenin gerçek laboratuvar fotoğrafları laboratuvar sayfasındaki **"Laboratuvar fotoğrafları"
-  kapsülünde** durur ve yalnızca açıldığında görünür.
+- The home page video has no text on it: aerial footage of Amasra (Bartın) and lab footage play in turn.
+- Every lab has **its own** cover photo (`src/data/medya.ts` → `LAB_FOTO`). These are representative stock photos;
+  the university's real lab photos are in the **"Lab photos" capsule** on the lab page and appear only when it is opened.
 
-## Güvenlik önlemleri
+## Security measures
 
-| Senaryo | Önlem | Kod |
+| Scenario | Measure | Code |
 |---|---|---|
-| Başkasının hesabına girmeye çalışma | Argon2id şifre özeti, e-posta doğrulama, personel için TOTP 2FA (tekrar kullanım engelli), HttpOnly + Secure + SameSite=Strict `__Host-` çerez, girişte oturum yenileme, 15 dk boşta / 8 sa mutlak oturum süresi, kullanıcı numaralandırmasını önleyen genel hata mesajları | `server/src/routes/auth.ts`, `middleware/auth.ts` |
-| Öğrencinin başka öğrencinin talebini görmesi | Her sorgu oturumdaki kullanıcıya göre filtrelenir (URL'deki id'ye güvenilmez), tahmin edilemez UUID'ler, yetkisiz erişimde 404 + kritik kayıt | `routes/requests.ts` (`loadAuthorized`) |
-| Çok sayıda şifre denemesi | IP başına (50/15 dk) ve hesap başına (5 deneme → 15 dk kilit) sınır, 2FA, kayıt ve e-posta gönderimi sınırları | `middleware/rateLimit.ts`, `routes/auth.ts` |
-| Kullanıcı verilerinin çalınması | HTTPS + HSTS, Helmet (CSP, frame engeli, nosniff), öğrenci no ve 2FA anahtarı AES-256-GCM ile şifreli, oturum ve e-posta token'larının yalnızca SHA-256 özeti saklanır, parametreli sorgular (SQL injection), en az yetkili veritabanı rolü | `index.ts`, `lib/crypto.ts`, `sql/setup-database.sql` |
-| Zararlı dosya yükleme | Yalnızca PDF: uzantı, MIME, 5 MB, `%PDF-` imzası, `%%EOF`, çift uzantı ve JavaScript/gömülü dosya kontrolü; rastgele adla web kökü dışında saklama, SHA-256 bütünlük kontrolü, yalnızca indirme olarak sunma | `lib/upload.ts`, `routes/requests.ts` |
-| Yetkisiz personelin talep değiştirmesi | Rol tabanlı erişim + nesne düzeyinde kontrol (sorumlu sadece kendi laboratuvarı), durum makinesi (yalnız Bekleyen → Onay/Ret), sürüm kilidi, öğrenci hesabı personele yükseltilemez | `middleware/auth.ts`, `routes/requests.ts`, `routes/admin.ts` |
-| Değişikliği inkâr etme | Kim/ne/ne zaman/IP + önce/sonra değerleriyle **değiştirilemez, hash zincirli** denetim kaydı; veritabanı tetikleyicisi UPDATE/DELETE'i engeller; zincir doğrulama | `lib/audit.ts`, `drizzle/0001_audit_protection.sql` |
-| Siteler arası istek sahteciliği (CSRF) | Origin kontrolü + oturuma bağlı `X-CSRF-Token` + SameSite=Strict | `middleware/auth.ts` |
-| Saldırının fark edilmemesi (**tespit**) | Kritik olaylar *Yönetim → Güvenlik uyarıları* sekmesinde listelenir ve yönetici/denetmenlere e-postayla bildirilir; "incelendi" işareti kim/ne zaman ile tutulur | `lib/alerts.ts`, `routes/security.ts` |
-| Saldırının sürmesi (**tepki**) | 10 dakikada 5 kritik olay üreten IP 60 dakika otomatik engellenir (veritabanında); yönetici kaldırabilir | `lib/alerts.ts` |
-| Çalınan şifreyle giriş (oltalama, klavye dinleme) | Yeni cihazdan girişte kullanıcıya e-posta; *Hesap güvenliği* kartında son girişler ve başarısız denemeler; "tüm oturumları kapat"; giriş sayfasında oltalama uyarısı ve `/guvenlik` rehberi | `routes/auth.ts`, `components/HesapGuvenligi.tsx` |
-| Yöneticinin tek başına denetimsiz kalması | Ayrı **Güvenlik Denetmeni** rolü: kayıtları yalnızca okur, 2FA zorunlu | `routes/security.ts` |
-| Sunucu yeniden başlayınca deneme sayaçlarının sıfırlanması | Hız sınırları PostgreSQL'de (`rate_limits`) tutulur | `middleware/rateLimit.ts` |
-| Veri kaybı | Günlük **AES-256-GCM şifreli** yedek, SHA-256, otomatik doğrulama, geri yükleme | `scripts/backup.ts`, `scripts/restore.ts` |
-| Ziyaretçi verisinin üçüncü taraflara gitmesi (KVKK) | Yazı tipleri siteyle birlikte sunulur; Google Fonts kullanılmaz, CSP buna izin vermez | `src/main.tsx`, `index.ts` |
-| Keşif / bilgi toplama | `robots.txt` gizli yol içermez, `security.txt`, sürüm bilgisi ve yığın izi gizli | `public/`, `lib/http.ts` |
+| Trying to log into someone else's account | Argon2id password hashing, e-mail verification, TOTP 2FA for staff (replay blocked), HttpOnly + Secure + SameSite=Strict `__Host-` cookie, session renewal at login, 15 min idle / 8 h absolute session timeout, generic error messages that prevent user enumeration | `server/src/routes/auth.ts`, `middleware/auth.ts` |
+| A student viewing another student's request | Every query is filtered by the logged-in user (the id in the URL is not trusted), unguessable UUIDs, 404 + critical log entry on unauthorized access | `routes/requests.ts` (`loadAuthorized`) |
+| Many password attempts | Limits per IP (50 / 15 min) and per account (5 attempts → 15 min lock), 2FA, limits on registration and e-mail sending | `middleware/rateLimit.ts`, `routes/auth.ts` |
+| Theft of user data | HTTPS + HSTS, Helmet (CSP, frame blocking, nosniff), student number and 2FA secret encrypted with AES-256-GCM, only SHA-256 hashes of session and e-mail tokens are stored, parameterized queries (SQL injection), least-privilege database role | `index.ts`, `lib/crypto.ts`, `sql/setup-database.sql` |
+| Malicious file upload | PDF only: extension, MIME, 5 MB, `%PDF-` signature, `%%EOF`, double extension and JavaScript/embedded file checks; stored outside the web root under a random name, SHA-256 integrity check, served only as a download | `lib/upload.ts`, `routes/requests.ts` |
+| Unauthorized staff changing a request | Role-based access + object-level checks (a manager only for their own lab), state machine (only Pending → Approved/Rejected), version lock, a student account cannot be promoted to staff | `middleware/auth.ts`, `routes/requests.ts`, `routes/admin.ts` |
+| Denying a change (repudiation) | **Tamper-proof, hash-chained** audit log with who/what/when/IP + before/after values; a database trigger blocks UPDATE/DELETE; chain verification | `lib/audit.ts`, `drizzle/0001_audit_protection.sql` |
+| Cross-site request forgery (CSRF) | Origin check + session-bound `X-CSRF-Token` + SameSite=Strict | `middleware/auth.ts` |
+| An attack going unnoticed (**detection**) | Critical events are listed in *Management → Security alerts* and e-mailed to administrators/auditors; the "reviewed" mark is stored with who/when | `lib/alerts.ts`, `routes/security.ts` |
+| An attack continuing (**response**) | An IP that causes 5 critical events in 10 minutes is automatically blocked for 60 minutes (in the database); the administrator can remove the block | `lib/alerts.ts` |
+| Login with a stolen password (phishing, keylogging) | E-mail to the user on login from a new device; recent logins and failed attempts on the *Account security* card; "log out of all sessions"; phishing warning on the login page and the `/guvenlik` guide | `routes/auth.ts`, `components/HesapGuvenligi.tsx` |
+| An administrator acting unchecked | A separate **Security Auditor** role: read-only access to the records, 2FA required | `routes/security.ts` |
+| Attempt counters resetting on server restart | Rate limits are stored in PostgreSQL (`rate_limits`) | `middleware/rateLimit.ts` |
+| Data loss | Daily **AES-256-GCM encrypted** backup, SHA-256, automatic verification, restore | `scripts/backup.ts`, `scripts/restore.ts` |
+| Visitor data going to third parties (KVKK) | Fonts are served with the site; Google Fonts is not used and the CSP does not allow it | `src/main.tsx`, `index.ts` |
+| Reconnaissance / information gathering | `robots.txt` contains no hidden paths, `security.txt`, version information and stack traces are hidden | `public/`, `lib/http.ts` |
 
-Derste işlenen konularla eşleştirme (CIA, risk analizi, veri sınıflandırma, saldırı sınıfları): **`docs/GUVENLIK-ANALIZI.md`**  
-OWASP ZAP taraması adımları: **`docs/ZAP-TESTI.md`**
+Mapping to the course topics (CIA, risk analysis, data classification, attack classes): **`docs/GUVENLIK-ANALIZI.md`**  
+OWASP ZAP scan steps: **`docs/ZAP-TESTI.md`**
 
-Otomatik saldırı testleri (72 senaryo): `cd server && npm run test:security`
+Automated attack tests (72 scenarios): `cd server && npm run test:security`
 
-## Kurulum (Windows + VS Code)
+## Setup (Windows + VS Code)
 
-Gerekenler: **Node.js 20+**, **PostgreSQL 16** (https://www.postgresql.org/download/windows/ — kurulumda `postgres` şifresini not edin), **mkcert** (yerel HTTPS).
+Requirements: **Node.js 20+**, **PostgreSQL 16** (https://www.postgresql.org/download/windows/ — note the `postgres` password during installation), **mkcert** (local HTTPS).
 
-### 1) Veritabanı
-`server/sql/setup-database.sql` içindeki iki şifreyi değiştirin, sonra:
+### 1) Database
+Change the two passwords in `server/sql/setup-database.sql`, then:
 ```powershell
 cd server
 psql -U postgres -f sql/setup-database.sql
 ```
-(`psql` bulunamazsa: `"C:\Program Files\PostgreSQL\16\bin\psql.exe" -U postgres -f sql/setup-database.sql`)
+(If `psql` is not found: `"C:\Program Files\PostgreSQL\16\bin\psql.exe" -U postgres -f sql/setup-database.sql`)
 
-### 2) Sunucu ayarları
+### 2) Server settings
 ```powershell
 cd server
 npm install
 copy .env.example .env
-npm run gen:keys        # çıkan iki satırı .env içine yapıştırın
+npm run gen:keys        # paste the two printed lines into .env
 ```
-`.env` içinde `DATABASE_URL` ve `DIRECT_DATABASE_URL` şifrelerini 1. adımdakiyle aynı yapın.
+In `.env`, set the passwords in `DATABASE_URL` and `DIRECT_DATABASE_URL` to the ones from step 1.
 ```powershell
-npm run db:migrate      # tabloları ve denetim kaydı korumasını oluşturur
-npm run db:seed         # 14 laboratuvarı ve cihazları yükler
-npm run create-admin -- ad.soyad@bartin.edu.tr "Ad Soyad"
+npm run db:migrate      # creates the tables and the audit log protection
+npm run db:seed         # loads the 14 labs and their devices
+npm run create-admin -- name.surname@bartin.edu.tr "Name Surname"
 ```
-Son komut bir bağlantı yazar: sunucu çalışırken açıp yönetici şifresini belirleyin. İlk girişte telefonla 2FA kurulur
-(Google/Microsoft Authenticator).
+The last command prints a link: open it while the server is running and set the administrator password. 2FA is set up
+with a phone at the first login (Google/Microsoft Authenticator).
 
-### 3) Yerel HTTPS sertifikası
+### 3) Local HTTPS certificate
 ```powershell
 winget install FiloSottile.mkcert
 mkcert -install
-cd ..                   # proje kök klasörü
+cd ..                   # project root folder
 mkdir certs
 mkcert -key-file certs/localhost-key.pem -cert-file certs/localhost.pem localhost 127.0.0.1
 ```
 
-### 4) Çalıştırma (iki terminal)
+### 4) Running (two terminals)
 ```powershell
 # Terminal 1
 cd server
 npm run dev
 
-# Terminal 2 (proje kökü)
+# Terminal 2 (project root)
 npm install
 npm run dev
 ```
-Tarayıcı: **https://localhost:5173**
+Browser: **https://localhost:5173**
 
-Geliştirme modunda e-postalar (doğrulama, şifre sıfırlama, personel daveti) **Terminal 1'e yazılır**; bağlantıyı oradan açın.
-Gerçek e-posta için `.env` içine `SMTP_URL` ekleyin.
+In development mode, e-mails (verification, password reset, staff invitation) are **printed in Terminal 1**; open the link from there.
+For real e-mail, add `SMTP_URL` to `.env`.
 
-### Veritabanını sıfırdan kurma (tüm kullanıcıları silme)
-Proje kökünde **`VERITABANI-SIFIRLA.bat`** dosyasına çift tıklayın (onay için `EVET` yazılır):
-1. `barulab` veritabanı silinip boş olarak yeniden oluşturulur (`server/sql/reset-database.sql`, `postgres` şifresi sorulur).
-2. Yüklenen eski dosyalar (`server/storage/uploads`) silinir.
-3. `DATA_KEY` / `HMAC_KEY` yenilenir (eski şifreli veriler artık okunamaz).
-4. Tablolar ve 14 laboratuvar yüklenir, ilk yönetici hesabı oluşturulur.
+### Rebuilding the database from scratch (deleting all users)
+Double-click **`VERITABANI-SIFIRLA.bat`** in the project root (type `EVET` to confirm):
+1. The `barulab` database is dropped and recreated empty (`server/sql/reset-database.sql`, asks for the `postgres` password).
+2. Old uploaded files (`server/storage/uploads`) are deleted.
+3. `DATA_KEY` / `HMAC_KEY` are regenerated (old encrypted data can no longer be read).
+4. The tables and the 14 labs are loaded and the first administrator account is created.
 
-Denetim kaydı (audit log) uygulama tarafından **silinemez**; temiz başlangıç yalnızca veritabanı süper kullanıcısının
-veritabanını yeniden oluşturmasıyla mümkündür. Bu bilinçli bir güvenlik tasarımıdır.
+The audit log **cannot be deleted** by the application; a clean start is possible only when the database superuser
+recreates the database. This is a deliberate security design.
 
-Günlük çalıştırma için **`BASLAT.bat`**: API sunucusunu ayrı pencerede, siteyi https://localhost:5173 adresinde açar.
+For daily use, **`BASLAT.bat`** opens the API server in a separate window and the site at https://localhost:5173.
 
-> `npm run test:security` veritabanına test kullanıcıları ekler. Sunumdan önce testleri çalıştırdıysanız
-> `VERITABANI-SIFIRLA.bat` ile tekrar temizleyin.
+> `npm run test:security` adds test users to the database. If you ran the tests before the presentation,
+> clean up again with `VERITABANI-SIFIRLA.bat`.
 
-### Yedekleme
-| Dosya | İşlev |
+### Backups
+| File | Purpose |
 |---|---|
-| `YEDEK-AL.bat` | Şifreli yedek alır → `server/storage/backups` (son 14 saklanır) |
-| `YEDEK-ZAMANLA.bat` | Windows Görev Zamanlayıcısı ile her gün 18:00'de otomatik yedek |
-| `YEDEKTEN-GERI-YUKLE.bat` | Seçilen yedeği doğrulayıp geri yükler (sonraki değişiklikler kaybolur) |
+| `YEDEK-AL.bat` | Takes an encrypted backup → `server/storage/backups` (the last 14 are kept) |
+| `YEDEK-ZAMANLA.bat` | Automatic backup every day at 18:00 with Windows Task Scheduler |
+| `YEDEKTEN-GERI-YUKLE.bat` | Verifies and restores the chosen backup (later changes are lost) |
 
-Yedekler `DATA_KEY`'den türetilen anahtarla şifrelenir. `VERITABANI-SIFIRLA.bat` anahtarı yenilediği için
-**eski yedekler sıfırlamadan sonra açılamaz**. Yedek klasörünü düzenli olarak harici bir diske de kopyalayın.
-`pg_dump` bulunamazsa `server/.env` içine `PG_BIN="C:\Program Files\PostgreSQL\16\bin"` ekleyin.
+Backups are encrypted with a key derived from `DATA_KEY`. Because `VERITABANI-SIFIRLA.bat` regenerates the key,
+**old backups cannot be opened after a reset**. Also copy the backup folder to an external disk regularly.
+If `pg_dump` is not found, add `PG_BIN="C:\Program Files\PostgreSQL\16\bin"` to `server/.env`.
 
-### Faydalı komutlar (server klasöründe)
-| Komut | İşlev |
+### Useful commands (in the server folder)
+| Command | Purpose |
 |---|---|
-| `npm run test:security` | Saldırı senaryolarını çalıştırır (sunucu çalışırken; test kullanıcıları ekler) |
-| `npm run backup` | Şifreli yedek alır (`storage/backups`) |
-| `npm run restore -- <dosya>` | Yedeği boş veritabanına yükler (`YEDEKTEN-GERI-YUKLE.bat` kullanın) |
-| `npm run audit:verify` | Denetim kaydı zincirinin bozulup bozulmadığını kontrol eder |
-| `npm run typecheck` | TypeScript kontrolü |
-| `npm run db:generate` | `src/db/schema.ts` değişince yeni migration üretir |
+| `npm run test:security` | Runs the attack scenarios (while the server is running; adds test users) |
+| `npm run backup` | Takes an encrypted backup (`storage/backups`) |
+| `npm run restore -- <file>` | Loads a backup into an empty database (use `YEDEKTEN-GERI-YUKLE.bat`) |
+| `npm run audit:verify` | Checks whether the audit log chain has been broken |
+| `npm run typecheck` | TypeScript check |
+| `npm run db:generate` | Generates a new migration when `src/db/schema.ts` changes |
 
-## Canlı demo (Render)
-Depodaki `render.yaml` ile site ücretsiz olarak internette yayınlanabilir (Render Blueprint: web servisi + PostgreSQL).
-Anahtarlar Render tarafından rastgele üretilir ve Git'e girmez; demo e-postaları Render günlüğüne yazılır, arama motorları
-siteyi listelemez (`noindex`). Adım adım kurulum ve ücretsiz planın sınırları: **[`docs/CANLI-YAYIN.md`](docs/CANLI-YAYIN.md)**
+## Live demo (Render)
+With the `render.yaml` in the repository, the site can be published on the internet for free (Render Blueprint: web service + PostgreSQL).
+The keys are generated randomly by Render and never go into Git; demo e-mails are written to the Render log, and search engines
+do not list the site (`noindex`). Step-by-step setup and the limits of the free plan: **[`docs/CANLI-YAYIN.md`](docs/CANLI-YAYIN.md)**
 
-## Klasör yapısı
+## Folder structure
 ```
-src/                       React ön yüzü
-  data/labs.ts             14 laboratuvar (sunucu da bu dosyadan beslenir)
-  lib/api.ts               API istemcisi (CSRF başlığı, roller)
-  components/              Layout, HesapGuvenligi, laboratuvar vitrini…
+src/                       React frontend
+  data/labs.ts             14 labs (the server also reads from this file)
+  lib/api.ts               API client (CSRF header, roles)
+  components/              Layout, HesapGuvenligi, lab showcase…
   pages/                   AnaSayfa, Laboratuvarlar, LabDetay, Talep, Panel, Yonetim, Giris, Kayit,
                            HesapIslemleri, GuvenlikRehberi
 server/
-  src/routes/              auth, requests (öğrenci + sorumlu), admin, security (denetim, uyarı, IP engeli)
-  src/middleware/          oturum/CSRF/rol, kalıcı hız sınırlama
-  src/lib/                 crypto, password (Argon2id), audit (hash zinciri), alerts (tespit + tepki),
-                           backup (şifreli yedek), upload (PDF doğrulama), mail
+  src/routes/              auth, requests (student + manager), admin, security (audit, alerts, IP blocks)
+  src/middleware/          session/CSRF/role, persistent rate limiting
+  src/lib/                 crypto, password (Argon2id), audit (hash chain), alerts (detection + response),
+                           backup (encrypted backup), upload (PDF validation), mail
   src/scripts/             migrate, seed, create-admin, bootstrap-admin, backup, restore,
-                           rotate-keys, verify-audit, security-test (72 senaryo)
-  drizzle/                 SQL migration dosyaları
-  sql/                     veritabanı, rol kurulumu ve sıfırlama
+                           rotate-keys, verify-audit, security-test (72 scenarios)
+  drizzle/                 SQL migration files
+  sql/                     database and role setup, and reset
 docs/
-  GUVENLIK-ANALIZI.md      ders konularıyla eşleştirme (CIA, risk, veri sınıflandırma…)
-  ZAP-TESTI.md             OWASP ZAP taraması
-  CANLI-YAYIN.md           Render'da yayınlama
-  screenshots/             README görselleri
-render.yaml                Render Blueprint tanımı
-*.bat                      Windows için başlatma, sıfırlama ve yedekleme
+  GUVENLIK-ANALIZI.md      mapping to the course topics (CIA, risk, data classification…)
+  ZAP-TESTI.md             OWASP ZAP scan
+  CANLI-YAYIN.md           publishing on Render
+  screenshots/             README images
+render.yaml                Render Blueprint definition
+*.bat                      Windows scripts for starting, resetting and backups
 ```
 
-Gizli bilgiler (`server/.env`, `certs/`, `server/storage/`) `.gitignore` ile depo dışında tutulur.
+Secrets (`server/.env`, `certs/`, `server/storage/`) are kept out of the repository with `.gitignore`.
 
-## Fotoğraflar
-Laboratuvar sayfalarındaki fotoğraflar Bartın Üniversitesi'nin kamuya açık sayfalarından alınmıştır (`public/labs` ve
-`cdn.bartin.edu.tr`). Arka planlardaki temsilî fotoğraflar Unsplash Lisansı ile kullanılır ve laboratuvar sayfalarında gösterilmez.
+## Photos
+The photos on the lab pages are taken from Bartın University's public pages (`public/labs` and
+`cdn.bartin.edu.tr`). The representative background photos are used under the Unsplash License and are not shown on the lab pages.
 
-> Bu proje bir öğrenci çalışmasıdır; Bartın Üniversitesi'nin resmî sitesi değildir.
+> This is a student project; it is not the official website of Bartın University.
