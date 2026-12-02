@@ -1,5 +1,7 @@
 # BaruLab — Secure Laboratory Showcase and Service Request System
 
+[![CI](https://github.com/mar7233/BaruLab/actions/workflows/ci.yml/badge.svg)](https://github.com/mar7233/BaruLab/actions/workflows/ci.yml)
+
 A Cyber Security course project. It showcases the student laboratories of the Faculty of Engineering, Architecture and Design
 and the Faculty of Science at Bartın University, and lets students request to use them.
 
